@@ -1,4 +1,5 @@
 # quick_run.py, saved next to your student_controller/ folder
+from martian_greenhouse_sim.constants import M4_SENSOR_FAULTS
 from martian_greenhouse_sim.simulation import (
     load_student_controller,
     load_student_hardware,
@@ -7,9 +8,12 @@ from martian_greenhouse_sim.simulation import (
 
 controller = load_student_controller(search_dirs=["."])
 hardware = load_student_hardware(search_dirs=["."])
-result = run_simulation(days=30, seed=42, controller_cls=controller, hardware=hardware, log_records=True)
-with open("mission_log.csv", "w") as f:
-    f.write(result.to_csv())
+for seed in (42, 7, 1234): #change first number to change seed codes
+    result = run_simulation(days=30, seed=seed, controller_cls=controller,
+                            hardware=hardware, log_records=True,
+                            sensor_overrides=M4_SENSOR_FAULTS)
+    with open(f"mission_log_{seed}.csv", "w") as f:
+        f.write(result.to_csv())
 
 print(result.summary())
 
