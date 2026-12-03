@@ -8,7 +8,7 @@ from martian_greenhouse_sim.simulation import (
 
 controller = load_student_controller(search_dirs=["."])
 hardware = load_student_hardware(search_dirs=["."])
-for seed in (42, 7, 1234): #change first number to change seed codes
+for seed in (42, 32, 22): #change numbers to change seed codes
     result = run_simulation(days=30, seed=seed, controller_cls=controller,
                             hardware=hardware, log_records=True,
                             sensor_overrides=M4_SENSOR_FAULTS)

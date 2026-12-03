@@ -5,8 +5,6 @@ import numpy as np
 def main():
     df = pd.read_csv("mission_log.csv")
 
-    
-
     plt.figure(1, figsize=(14,8))
     plt.axhline(y=18, color='black', linewidth=1.5, label='Setpoint')
     plt.axhline(y=23, color='black', linewidth=1.5)
