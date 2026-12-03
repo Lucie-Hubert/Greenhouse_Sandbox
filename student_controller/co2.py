@@ -29,7 +29,7 @@ def control_co2(readings, setpoints, dt, state) -> float:
         CO2 valve opening percent, from 0 to 100.
     """
     SENSOR_AGREEMENT_PPM = 100.0
-    FULL_OPEN_BELOW_PPM = 820.0
+    FULL_OPEN_BELOW_PPM = 800.0
     HALF_OPEN_BELOW_PPM = 900.0
     LOW_OPEN_BELOW_PPM = 1000.0
     scd41 = readings.co2_ppm_backup
@@ -43,7 +43,7 @@ def control_co2(readings, setpoints, dt, state) -> float:
     if co2_value < FULL_OPEN_BELOW_PPM:
         command = 10.0
     elif co2_value < HALF_OPEN_BELOW_PPM:
-        command = 0.2
+        command = 1.0
     elif co2_value < LOW_OPEN_BELOW_PPM:
         command = 0.0
     else:
