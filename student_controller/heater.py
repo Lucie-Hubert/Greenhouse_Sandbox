@@ -37,6 +37,11 @@ def control_heater(readings, setpoints, dt, state) -> float:
     min = 0
     t_err = setpoints.temperature_c - readings.temperature_c #finds difference between current and wanted value
 
+    #if(setpoints.is_daytime):
+    #    t_err = (setpoints.temperature_c - 1.5) - readings.temperature_c
+    #else:
+    #    t_err = (setpoints.temperature_c + 1.5) - readings.temperature_c
+
     # assembly of PI controller
     p = kp * t_err      #proportional control segment
     state["heater_total"] = state.get("heater_total", 0.0) + (ki * t_err * 60)  #adds the new area to the heater integral component

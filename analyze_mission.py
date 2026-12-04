@@ -36,7 +36,7 @@ def find_windows(flags, times):
 
 
 def summarize_sol(rows):
-    setpoint = rows["time_s"].apply(setpoint_c )
+    setpoint = rows["time_s"].apply(setpoint_c)
 
     temp_err = (rows["t_in_c"] - setpoint).abs()
     mean_temp_err = temp_err.mean()
