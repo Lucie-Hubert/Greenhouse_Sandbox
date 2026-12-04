@@ -14,28 +14,66 @@ def setpoint_c(time_s):
     else:
         return setpoint_night
 
+def find_windows(flags, times):
+    windows = []
+    start = None
+
+    flags = list(flags)
+    times = list(times)
+
+    for i, active in enumerate(flags):
+        if active and start is None:
+            start = times[i]
+
+        elif not active and start is not None:
+            windows.append((start, times[i]))
+            start = None
+
+    if start is not None:
+        windows.append((start, times[-1] + 60))
+
+    return windows
+
+
 def summarize_sol(rows):
     setpoint = rows["time_s"].apply(setpoint_c )
 
     temp_err = (rows["t_in_c"] - setpoint).abs()
     mean_temp_err = temp_err.mean()
-    pct_temp_in_band = (temp_err.between(setpoint - 2, setpoint + 2).sum() / len(rows)) * 100
+    pct_temp_in_band = (temp_err.between(-2, 2).sum() / len(rows)) * 100
+
     pct_co2_in_band = (rows["co2_ppm"].between(800, 1000).sum()/ len(rows)) * 100
-    # Calculate interval lengths.
-    intervals = 60
-    # Calculate energy in kWh.
-    energy_kwh = (
-        rows["electrical_w"] * intervals
-    ).sum() / 3_600_000
-    storm = rows["dust_storm_active"].astype(bool).any()
-    k30_frozen_min = (rows["co2_freeze_active"].astype(bool) * intervals).sum() / 60
-    scd41_drift_min = (rows["scd41_drift_active"].astype(bool) * intervals).sum() / 60
+
+    energy_kwh = (rows["electrical_w"] * 60).sum() / 3_600_000
+
+    storm_windows = find_windows(rows["dust_storm_active"], rows["time_s"])
+    storm_min = 0
+    for start, end in storm_windows:
+        storm_min += end - start
+    storm_min = storm_min / 60
+
+    k30_windows = find_windows(rows["co2_freeze_active"], rows["time_s"])
+
+    k30_frozen_min = 0
+    for start, end in k30_windows:
+        k30_frozen_min += end - start
+
+    k30_frozen_min = k30_frozen_min / 60
+
+    scd41_windows = find_windows(rows["scd41_drift_active"], rows["time_s"])
+
+    scd41_drift_min = 0
+    for start, end in scd41_windows:
+        scd41_drift_min += end - start
+
+    scd41_drift_min = scd41_drift_min / 60
     
     return {
         "mean_temp_error_c": mean_temp_err,
         "pct_temp_in_band": pct_temp_in_band,
         "pct_co2_in_band": pct_co2_in_band,
-        "storm": storm,
+        "energy_kwh": energy_kwh,
+        "storm": storm_min,
         "k30_frozen_min": k30_frozen_min,
         "scd41_drift_min": scd41_drift_min,
     }
@@ -44,9 +82,9 @@ def summarize_sol(rows):
 
 def main():
     missions = {
-        1: "mission_log_42.csv",
-        2: "mission_log_32.csv",
-        3: "mission_log_22.csv"
+        42: "mission_log_42.csv",
+        32: "mission_log_32.csv",
+        22: "mission_log_22.csv"
     }
 
     results = []
@@ -61,13 +99,6 @@ def main():
 
             sol_start = sol * SOL_SECONDS
             sol_end = (sol + 1) * SOL_SECONDS
-
-            # Skip incomplete sols.
-            if rows["time_s"].min() > sol_start:
-                continue
-
-            if rows["time_s"].max() < sol_end - 60:
-                continue
 
             # Calculate metrics for this sol.
             metrics = summarize_sol(rows)
@@ -97,6 +128,7 @@ def main():
     # Save results.
     results_df.to_csv("per_sol_metrics.csv", index=False)
 
+    df_42 = pd.read_csv("mission_log_42.csv")
 
     plt.figure(1, figsize=(14,8))
     plt.axhline(y=18, color='black', linewidth=1.5, label='Setpoint')
@@ -152,8 +184,35 @@ def main():
     plt.title("light over time", fontsize=14, pad=15)
     plt.axhline(y=150, color='black', linewidth=1.5)
 
+    results_df_42 = results_df[results_df['seed'] == 42]
+    results_df_32 = results_df[results_df['seed'] == 32]
+    results_df_22 = results_df[results_df['seed'] == 22]
+
+    plt.figure(7, figsize=(10,6))
+    plt.plot(results_df_42["sol"],results_df_42["pct_co2_in_band"],color='red',label='seed 42')
+    plt.plot(results_df_32["sol"],results_df_32["pct_co2_in_band"],color='blue',label='seed 32')
+    plt.plot(results_df_22["sol"],results_df_22["pct_co2_in_band"],color='green',label='seed 22')
+    plt.ylim(0,100)
+    plt.title("daily co2 correctness percent across trials", fontsize=14, pad=15)
+    plt.xlabel("Time (sols)", fontsize=12, labelpad=10) 
+    plt.ylabel("percent within range", fontsize=12, labelpad=10)
+    plt.tick_params(size=11) 
+    plt.tight_layout()
+    plt.legend()
+
+    plt.figure(8, figsize=(10,6))
+    plt.plot(results_df_42["sol"],results_df_42["pct_temp_in_band"],color='red',label='seed 42')
+    plt.plot(results_df_32["sol"],results_df_32["pct_temp_in_band"],color='blue',label='seed 32')
+    plt.plot(results_df_22["sol"],results_df_22["pct_temp_in_band"],color='green',label='seed 22')
+    plt.ylim(0,100)
+    plt.title("daily temp correctness percent across trials", fontsize=14, pad=15)
+    plt.xlabel("Time (sols)", fontsize=12, labelpad=10) 
+    plt.ylabel("percent within range", fontsize=12, labelpad=10)
+    plt.tick_params(size=11) 
+    plt.tight_layout()
+    plt.legend()    
     
-    #plt.show()
+    plt.show()
 
 
 if __name__ == "__main__":
