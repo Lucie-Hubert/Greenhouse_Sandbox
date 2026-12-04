@@ -214,6 +214,55 @@ def main():
     
     plt.show()
 
+    print("\n========== MISSION SCOREBOARD ==========")
+
+    launch_masses = []
+    temp_errors = []
+    co2_percentages = []
+    sols_counts = []
+
+    for seed, filename in missions.items():
+
+        mission_results = results_df[results_df["seed"] == seed]
+
+        # Calculate average temperature error.
+        mean_temp_error = mission_results["mean_temp_error_c"].mean()
+
+        # Calculate average CO2 percentage.
+        pct_co2 = mission_results["pct_co2_in_band"].mean()
+
+        # Count sols survived using the original mission dataframe.
+        mission_df = pd.read_csv(filename)
+        sols_survived = (mission_df["time_s"] // SOL_SECONDS).nunique()
+
+        # Calculate battery and launch mass.
+        energy_worst_sol = mission_results["energy_kwh"].max() * 1000
+
+        battery_mass = energy_worst_sol / (0.80 * 125)
+
+        launch_mass = battery_mass + 160.2
+
+        # Store values for worst mission calculations.
+        temp_errors.append(mean_temp_error)
+        co2_percentages.append(pct_co2)
+        sols_counts.append(sols_survived)
+        launch_masses.append(launch_mass)
+
+        # Print individual mission results.
+        print(f"\nMission {seed}")
+        print(f"Mean temperature error: {mean_temp_error:.2f} C")
+        print(f"CO2 in band: {pct_co2:.2f}%")
+        print(f"Sols survived: {sols_survived}")
+        print(f"Launch mass: {launch_mass:.2f} kg")
+
+    # Print worst results across all missions.
+    print("\n========== WORST MISSION RESULTS ==========")
+
+    print(f"Worst temperature error: {max(temp_errors):.2f} C")
+    print(f"Worst CO2 in band: {min(co2_percentages):.2f}%")
+    print(f"Fewest sols survived: {min(sols_counts)}")
+    print(f"Highest launch mass: {max(launch_masses):.2f} kg")
+
 
 if __name__ == "__main__":
     main()
