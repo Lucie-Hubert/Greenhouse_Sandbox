@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import math
 from martian_greenhouse_sim.constants import SOL_SECONDS
+from pathlib import Path
 
 setpoint_day = 25
 setpoint_night = 18
@@ -81,10 +82,12 @@ def summarize_sol(rows):
 
 
 def main():
+    folder = Path(__file__).parent
+
     missions = {
-        42: "mission_log_42.csv",
-        32: "mission_log_32.csv",
-        22: "mission_log_22.csv"
+        42: folder / "mission_log_42.csv",
+        32: folder / "mission_log_32.csv",
+        22: folder / "mission_log_22.csv"
     }
 
     results = []
