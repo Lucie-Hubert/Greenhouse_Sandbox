@@ -223,6 +223,7 @@ def main():
     temp_errors = []
     co2_percentages = []
     sols_counts = []
+    energy_wh = []
 
     for seed, filename in missions.items():
 
@@ -250,11 +251,13 @@ def main():
         co2_percentages.append(pct_co2)
         sols_counts.append(sols_survived)
         launch_masses.append(launch_mass)
+        energy_wh.append(energy_worst_sol)
 
         # Print individual mission results.
         print(f"\nMission {seed}")
         print(f"Mean temperature error: {mean_temp_error:.2f} C")
         print(f"CO2 in band: {pct_co2:.2f}%")
+        print(f"enegry consumed: {energy_worst_sol:.2f} wh")
         print(f"Sols survived: {sols_survived}")
         print(f"Launch mass: {launch_mass:.2f} kg")
 
@@ -263,6 +266,7 @@ def main():
 
     print(f"Worst temperature error: {max(temp_errors):.2f} C")
     print(f"Worst CO2 in band: {min(co2_percentages):.2f}%")
+    print(f"Worst energy consumption: {max(energy_wh):.2f} wh")
     print(f"Fewest sols survived: {min(sols_counts)}")
     print(f"Highest launch mass: {max(launch_masses):.2f} kg")
 
