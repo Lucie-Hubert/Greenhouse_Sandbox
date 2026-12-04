@@ -149,8 +149,7 @@ def main():
     plt.legend()
 
     plt.figure(2, figsize=(14,8))
-    plt.axhline(y=800, color='black', linewidth=1.5, label='Setpoint')
-    plt.axhline(y=1000, color='black', linewidth=1.5, label='Setpoint')
+    plt.axhspan(800, 1000, color ='green', alpha = 0.1, label='Nominal Range')
     plt.plot(df_42["sol"], df_42["co2_ppm"], color='red', label="actual ppm")
     plt.plot(df_42["sol"], df_42["co2_k30_reading"], color='green', label="k30", lw=0.5, alpha=0.3)
     plt.plot(df_42["sol"], df_42["co2_scd41_reading"],color='blue', label="scd41", lw=0.5, alpha=0.3)
@@ -175,16 +174,25 @@ def main():
     plt.figure(4, figsize=(14,8))
     plt.plot(df_42["sol"],df_42["rh_pct"])
     plt.title("Relative humidity over time", fontsize=14, pad=15)
+    plt.xlabel("Time (sols)", fontsize=12, labelpad=10) 
+    plt.ylabel("Relative Humidity (%)", fontsize=12, labelpad=10)
+    plt.tight_layout()
     plt.axhspan(40, 60, color ='green', alpha = 0.1, label='Nominal Range')
 
     plt.figure(5, figsize=(14,8))
     plt.plot(df_42["sol"],df_42["soil_vwc"])
     plt.title("VWC over time", fontsize=14, pad=15)
+    plt.xlabel("Time (sols)", fontsize=12, labelpad=10) 
+    plt.ylabel("VWC (cm^3/cm^3)", fontsize=12, labelpad=10)
+    plt.tight_layout()
     plt.axhspan(0.1, 0.7, color ='green', alpha = 0.1, label='Nominal Range')
 
     plt.figure(6, figsize=(14,8))
     plt.plot(df_42["sol"],df_42["par_umol"])
     plt.title("light over time", fontsize=14, pad=15)
+    plt.xlabel("Time (sols)", fontsize=12, labelpad=10) 
+    plt.ylabel("Canopy light (umol/m^2/s)", fontsize=12, labelpad=10)
+    plt.tight_layout()
     plt.axhline(y=150, color='black', linewidth=1.5)
 
     results_df_42 = results_df[results_df['seed'] == 42]

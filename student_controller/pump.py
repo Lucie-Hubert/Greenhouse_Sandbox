@@ -36,7 +36,7 @@ def control_pump(readings, setpoints, dt, state) -> float:
 
     if soil_vwc < 0.10:
         pump = 100
-    elif rh_pct < 60:
+    elif rh_pct > 100:
         pump = 0
     elif soil_vwc < 0.3:
         pump = 60

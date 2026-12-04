@@ -32,7 +32,7 @@ def control_heater(readings, setpoints, dt, state) -> float:
     """
     # variables
     kp = 1.2        # modifier for proportional control
-    ki = 0.2        # modifier for integral control
+    ki = 0.08        # modifier for integral control
     max = 100
     min = 0
     t_err = setpoints.temperature_c - readings.temperature_c #finds difference between current and wanted value
